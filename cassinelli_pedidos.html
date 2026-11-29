@@ -185,6 +185,8 @@ h3{font-size:16px;margin:12px 3px 6px}
     <button class="btn" id="sig2" type="button" style="margin-top:9px">Registrar pedido</button>
     <div id="okReg" role="status" style="display:none;margin-top:10px;padding:12px;border-radius:14px;background:#e3f2e6;color:#0e6335;font-weight:700;text-align:center"></div>
     <button class="btn out" id="sigReg" type="button" style="display:none;margin-top:9px">Continuar</button>
+    <button class="btn out" id="btnVerEntrega" type="button" style="margin-top:9px">Ver mi lugar de entrega</button>
+    <div id="verEntrega" role="status" style="display:none;margin-top:10px;padding:12px;border-radius:14px;background:#e3f2e6;color:#0e6335;font-weight:700;text-align:center;white-space:pre-line"></div>
   </div>
 </section>
 
@@ -378,6 +380,21 @@ h3{font-size:16px;margin:12px 3px 6px}
     .then(function(r){if(!r.ok)throw new Error("rpc");return r.json()});
   }
   $("sigReg").addEventListener("click",function(){ir("p3")});
+  $("btnVerEntrega").addEventListener("click",function(){
+    var c=$("celular").value.trim(),box=$("verEntrega");
+    box.style.display="block";
+    if(!/^9\d{8}$/.test(c)){box.textContent="Escribe tu celular de 9 dígitos arriba, y vuelve a tocar el botón.";return}
+    box.textContent="Consultando...";
+    fetch(SUPA_URL+"/rest/v1/rpc/entrega_por_celular",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPA_KEY},body:JSON.stringify({p_celular:c})})
+    .then(function(r){if(!r.ok)throw new Error("rpc");return r.json()})
+    .then(function(a){var e=a&&a[0];
+      if(!e){box.textContent="No encontramos un pedido pendiente con ese celular. Revisa que sea el mismo número con el que registraste tu pedido.";return}
+      if(e.fecha_entrega||e.lugar_entrega){
+        var f=e.fecha_entrega?e.fecha_entrega.split("-").reverse().join("/"):"por confirmar";
+        box.textContent="Tu pedido: "+(e.producto||"")+"\nFecha de entrega: "+f+"\nLugar de entrega: "+(e.lugar_entrega||"por confirmar");
+      }else{box.textContent="Tu pedido está registrado. Aún no tiene fecha ni lugar de entrega; te lo confirmaremos."}})
+    .catch(function(){box.textContent="Sin conexión. Intenta de nuevo."});
+  });
   $("sig2").addEventListener("click",function(){
     if(registrando||registrado)return;
     var n=$("nombre").value.trim(),c=$("celular").value.trim(),d=$("direccion").value.trim();
