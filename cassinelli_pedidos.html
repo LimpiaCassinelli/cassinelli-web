@@ -184,7 +184,7 @@ h3{font-size:16px;margin:12px 3px 6px}
     <div class="lista" id="lista" role="radiogroup" aria-label="Productos" hidden style="margin-top:9px"></div>
     <button class="btn" id="sig2" type="button" style="margin-top:9px">Registrar pedido</button>
     <div id="okReg" role="status" style="display:none;margin-top:10px;padding:12px;border-radius:14px;background:#e3f2e6;color:#0e6335;font-weight:700;text-align:center"></div>
-    <button class="btn out" id="sigReg" type="button" style="display:none;margin-top:9px">Continuar</button>
+    <button class="btn out" id="sigReg" type="button" style="margin-top:9px">Siguiente <span class="fl">➜</span></button>
     <button class="btn out" id="btnVerEntrega" type="button" style="margin-top:9px">Ver mi lugar de entrega</button>
     <div id="verEntrega" role="status" style="display:none;margin-top:10px;padding:12px;border-radius:14px;background:#e3f2e6;color:#0e6335;font-weight:700;text-align:center;white-space:pre-line"></div>
   </div>
@@ -380,6 +380,7 @@ h3{font-size:16px;margin:12px 3px 6px}
     .then(function(r){if(!r.ok)throw new Error("rpc");return r.json()});
   }
   $("sigReg").addEventListener("click",function(){ir("p3")});
+  $("celular").addEventListener("input",function(){var b=$("verEntrega");if(b)b.style.display="none"});
   $("btnVerEntrega").addEventListener("click",function(){
     var c=$("celular").value.trim(),box=$("verEntrega");
     box.style.display="block";
