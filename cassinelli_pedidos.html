@@ -380,6 +380,41 @@ h3{font-size:16px;margin:12px 3px 6px}
     .then(function(r){if(!r.ok)throw new Error("rpc");return r.json()});
   }
   $("sigReg").addEventListener("click",function(){ir("p3")});
+  (function(){
+    var s=document.getElementById("p1")||document.querySelector(".pantalla")||document.querySelector("main")||document.body;
+    var ref=null,bs=s.querySelectorAll("button");
+    for(var i=0;i<bs.length;i++){if(bs[i].textContent.indexOf("Compartir")>=0){ref=bs[i];break}}
+    var cont=document.createElement("div");
+    cont.innerHTML="<button class='btn out' id='btnMiPedido' type='button' style='margin-top:9px'>Ver mi pedido y lugar de entrega</button>"
+      +"<div id='miPedidoCaja' style='display:none;margin-top:9px'>"
+      +"<input id='miPedidoCel' type='tel' inputmode='numeric' maxlength='9' placeholder='Tu número de celular' aria-label='Tu número de celular' style='width:100%;box-sizing:border-box;padding:14px;border:2px solid #cfe6d4;border-radius:14px;font-size:16px'>"
+      +"<button class='btn' id='miPedidoBtn' type='button' style='margin-top:9px'>Consultar</button>"
+      +"<div id='miPedidoRes' role='status' style='display:none;margin-top:10px;padding:12px;border-radius:14px;background:#e3f2e6;color:#0e6335;font-weight:700;text-align:center;white-space:pre-line'></div>"
+      +"</div>";
+    if(ref&&ref.parentNode)ref.parentNode.insertBefore(cont,ref.nextSibling);else s.appendChild(cont);
+    function consultar(){
+      var c=$("miPedidoCel").value.trim(),res=$("miPedidoRes");
+      res.style.display="block";
+      if(!/^9\d{8}$/.test(c)){res.textContent="Escribe tu celular de 9 dígitos y toca Consultar.";return}
+      res.textContent="Consultando...";
+      fetch(SUPA_URL+"/rest/v1/rpc/entrega_por_celular",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPA_KEY},body:JSON.stringify({p_celular:c})})
+      .then(function(r){if(!r.ok)throw new Error("rpc");return r.json()})
+      .then(function(a){var e=a&&a[0];
+        if(!e){res.textContent="No encontramos un pedido pendiente con ese celular. Si aún no haces tu pedido, elige tu producto con el botón verde.";return}
+        if(e.fecha_entrega||e.lugar_entrega){
+          var f=e.fecha_entrega?e.fecha_entrega.split("-").reverse().join("/"):"por confirmar";
+          res.textContent="Tu pedido: "+(e.producto||"")+"\nFecha de entrega: "+f+"\nLugar de entrega: "+(e.lugar_entrega||"por confirmar");
+        }else{res.textContent="Tu pedido está registrado. Aún no tiene fecha ni lugar de entrega; te lo confirmaremos."}})
+      .catch(function(){res.textContent="Sin conexión. Intenta de nuevo."});
+    }
+    $("btnMiPedido").addEventListener("click",function(){
+      var cj=$("miPedidoCaja");
+      cj.style.display=cj.style.display==="none"?"block":"none";
+      if(cj.style.display==="block"&&!$("miPedidoCel").value&&datos&&/^9\d{8}$/.test(datos.celular||"")){$("miPedidoCel").value=datos.celular;consultar()}
+    });
+    $("miPedidoBtn").addEventListener("click",consultar);
+    $("miPedidoCel").addEventListener("input",function(){$("miPedidoRes").style.display="none"});
+  })();
   $("celular").addEventListener("input",function(){var b=$("verEntrega");if(b)b.style.display="none"});
   $("btnVerEntrega").addEventListener("click",function(){
     var c=$("celular").value.trim(),box=$("verEntrega");
