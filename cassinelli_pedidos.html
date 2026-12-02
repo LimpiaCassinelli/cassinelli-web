@@ -277,7 +277,9 @@ h3{font-size:16px;margin:12px 3px 6px}
     {id:"vidrios",n:"Limpia Vidrios",p:12.90}
   ];
   var datos={compras:0};
-  function leer(){try{var v=localStorage.getItem(K);if(v)datos=JSON.parse(v)||{compras:0}}catch(e){}}
+  var primeraLectura=true;
+  function leer(){try{var v=localStorage.getItem(K);if(v)datos=JSON.parse(v)||{compras:0}}catch(e){}
+    if(primeraLectura){primeraLectura=false;delete datos.nombre;delete datos.celular;delete datos.direccion;delete datos.producto;delete datos.entrega}}
   function guardar(){try{localStorage.setItem(K,JSON.stringify(datos))}catch(e){}}
   leer();
   /* ENLACE CON LA NUBE (Supabase) */
