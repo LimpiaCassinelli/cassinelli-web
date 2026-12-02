@@ -385,13 +385,17 @@ h3{font-size:16px;margin:12px 3px 6px}
     var ref=null,bs=s.querySelectorAll("button");
     for(var i=0;i<bs.length;i++){if(bs[i].textContent.indexOf("Compartir")>=0){ref=bs[i];break}}
     var cont=document.createElement("div");
-    cont.innerHTML="<button class='btn out' id='btnMiPedido' type='button' style='margin-top:9px'>Ver mi pedido y lugar de entrega</button>"
+    cont.innerHTML="<button class='btn' id='btnSigP1' type='button' style='margin-top:9px'>Siguiente <span class='fl'>➜</span></button><button class='btn out' id='btnMiPedido' type='button' style='margin-top:9px'>Ver mi pedido y lugar de entrega</button>"
       +"<div id='miPedidoCaja' style='display:none;margin-top:9px'>"
       +"<input id='miPedidoCel' type='tel' inputmode='numeric' maxlength='9' placeholder='Tu número de celular' aria-label='Tu número de celular' style='width:100%;box-sizing:border-box;padding:14px;border:2px solid #cfe6d4;border-radius:14px;font-size:16px'>"
       +"<button class='btn' id='miPedidoBtn' type='button' style='margin-top:9px'>Consultar</button>"
       +"<div id='miPedidoRes' role='status' style='display:none;margin-top:10px;padding:12px;border-radius:14px;background:#e3f2e6;color:#0e6335;font-weight:700;text-align:center;white-space:pre-line'></div>"
       +"</div>";
-    if(ref&&ref.parentNode)ref.parentNode.insertBefore(cont,ref.nextSibling);else s.appendChild(cont);
+    var par=ref&&ref.parentNode;
+    if(par){
+      par.insertBefore(cont,ref.nextSibling);
+      if(window.getComputedStyle(par).display.indexOf("flex")>=0){par.style.flexWrap="wrap";cont.style.flex="1 1 100%";cont.style.width="100%";ref.style.flex="1 1 100%";ref.style.width="100%"}
+    }else{s.appendChild(cont)}
     function consultar(){
       var c=$("miPedidoCel").value.trim(),res=$("miPedidoRes");
       res.style.display="block";
@@ -413,6 +417,7 @@ h3{font-size:16px;margin:12px 3px 6px}
       if(cj.style.display==="block"&&!$("miPedidoCel").value&&datos&&/^9\d{8}$/.test(datos.celular||"")){$("miPedidoCel").value=datos.celular;consultar()}
     });
     $("miPedidoBtn").addEventListener("click",consultar);
+    $("btnSigP1").addEventListener("click",function(){ir("p2")});
     $("miPedidoCel").addEventListener("input",function(){$("miPedidoRes").style.display="none"});
   })();
   $("celular").addEventListener("input",function(){var b=$("verEntrega");if(b)b.style.display="none"});
