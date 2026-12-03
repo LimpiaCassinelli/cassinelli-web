@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Rendimiento · CASSINELLI</title>
+<style>
+:root{
+  --fondo:#f3f5f4; --tarjeta:#ffffff; --texto:#1c2321; --suave:#5c6764; --linea:#d5dbd8;
+  --rojo:#d64545; --amarillo:#e3a920; --verde:#2e9e5b; --negro:#111111; --acento:#1d5c4a;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --fondo:#121615; --tarjeta:#1b2120; --texto:#e8ecea; --suave:#9aa6a2; --linea:#2f3836;
+    --rojo:#ef6b6b; --amarillo:#f0c04a; --verde:#4cc183; --negro:#050505; --acento:#7fd1b0;
+  }
+}
+:root[data-theme="dark"]{
+  --fondo:#121615; --tarjeta:#1b2120; --texto:#e8ecea; --suave:#9aa6a2; --linea:#2f3836;
+  --rojo:#ef6b6b; --amarillo:#f0c04a; --verde:#4cc183; --negro:#050505; --acento:#7fd1b0;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--fondo); color:var(--texto);
+  font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:max(16px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom));
+}
+main{max-width:640px;margin:0 auto}
+h1{font-size:1.35rem;margin:6px 0 2px}
+h2{font-size:1.05rem;margin:0}
+.sub{color:var(--suave);margin:0 0 16px;font-size:.92rem}
+.caja{background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;padding:14px;margin:0 0 14px}
+.fila{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--linea);border-radius:999px;padding:4px 10px;font-size:.88rem}
+.punto{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid var(--linea)}
+.rojo{background:var(--rojo)} .amarillo{background:var(--amarillo)} .verde{background:var(--verde)} .negro{background:var(--negro);border-color:var(--suave)}
+.cab{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cab small{color:var(--suave)}
+.total{font-weight:700;white-space:nowrap}
+.venta{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--linea)}
+.venta:first-of-type{margin-top:10px}
+.venta .punto{margin-top:4px}
+.venta b{display:block}
+.venta span{color:var(--suave);font-size:.88rem}
+.monto{margin-left:auto;font-weight:600;white-space:nowrap}
+.vacio{color:var(--suave);font-size:.92rem;margin:10px 0 0}
+.error{border-color:var(--rojo)}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="titulo">Rendimiento</h1>
+  <p class="sub" id="sub">Cargando tus datos…</p>
+  <div id="resumen"></div>
+  <div id="grupos"></div>
+</main>
+
+<script>
+var SUPA_URL="https://bgqwfuimrwennnfkgdjh.supabase.co";
+var SUPA_KEY="sb_publishable_mVKupAoh1gWqyJOJclvlHg_KuGFc2u3";
+var ESTADOS={
+  nuevo:{c:"rojo",n:"Generado"},
+  entregado:{c:"amarillo",n:"Entregado"},
+  pagado:{c:"verde",n:"Pagado"},
+  negro:{c:"negro",n:"Comisión pagada"}
+};
+
+function h(tag,cls,txt){
+  var e=document.createElement(tag);
+  if(cls)e.className=cls;
+  if(txt!==undefined&&txt!==null)e.textContent=txt;
+  return e;
+}
+function soles(n){return "S/ "+Number(n||0).toFixed(2)}
+function estadoDe(p){
+  if(p.comision_pagada)return "negro";
+  return ESTADOS[p.estado]?p.estado:"nuevo";
+}
+function fecha(s){
+  try{return new Date(s).toLocaleDateString("es-PE",{day:"2-digit",month:"short",year:"numeric"})}
+  catch(e){return ""}
+}
+function chips(cuenta){
+  var f=h("div","fila");
+  ["nuevo","entregado","pagado","negro"].forEach(function(k){
+    var c=h("span","chip");
+    c.appendChild(h("span","punto "+ESTADOS[k].c));
+    c.appendChild(document.createTextNode(ESTADOS[k].n+": "+cuenta[k]));
+    f.appendChild(c);
+  });
+  return f;
+}
+function grupo(titulo,detalle,pedidos){
+  var cuenta={nuevo:0,entregado:0,pagado:0,negro:0},total=0;
+  pedidos.forEach(function(p){cuenta[estadoDe(p)]++;total+=Number(p.monto)||0});
+  var caja=h("section","caja");
+  var cab=h("div","cab");
+  var izq=h("div");
+  izq.appendChild(h("h2",null,titulo));
+  izq.appendChild(h("small",null,detalle));
+  cab.appendChild(izq);
+  cab.appendChild(h("div","total",pedidos.length+" ventas · "+soles(total)));
+  caja.appendChild(cab);
+  caja.appendChild(chips(cuenta));
+  if(!pedidos.length){caja.appendChild(h("p","vacio","Todavía no tiene ventas registradas."))}
+  pedidos.forEach(function(p){
+    var k=estadoDe(p),v=h("div","venta");
+    v.appendChild(h("span","punto "+ESTADOS[k].c));
+    var m=h("div");
+    m.appendChild(h("b",null,p.nombre||"Sin nombre"));
+    m.appendChild(h("span",null,(p.producto||"")+" · "+ESTADOS[k].n+" · "+fecha(p.fecha)));
+    v.appendChild(m);
+    v.appendChild(h("div","monto",soles(p.monto)));
+    caja.appendChild(v);
+  });
+  return caja;
+}
+function falla(msg){
+  document.getElementById("titulo").textContent="No se pudo abrir";
+  document.getElementById("sub").textContent="";
+  var c=h("div","caja error");
+  c.appendChild(h("p",null,msg));
+  document.getElementById("grupos").appendChild(c);
+}
+function pintar(d){
+  document.getElementById("titulo").textContent="Rendimiento de "+d.admin;
+  document.getElementById("sub").textContent="Enlace "+d.enlace+" · tus vendedores y sus ventas";
+  var todos=d.pedidos||[],total=0,cuenta={nuevo:0,entregado:0,pagado:0,negro:0};
+  todos.forEach(function(p){cuenta[estadoDe(p)]++;total+=Number(p.monto)||0});
+  var r=h("section","caja");
+  r.appendChild(h("h2",null,"Todo tu equipo: "+todos.length+" ventas · "+soles(total)));
+  r.appendChild(chips(cuenta));
+  document.getElementById("resumen").appendChild(r);
+  var g=document.getElementById("grupos");
+  g.appendChild(grupo("Tus ventas directas","Enlace "+d.enlace,todos.filter(function(p){return p.enlace===d.enlace})));
+  (d.vendedores||[]).forEach(function(v){
+    g.appendChild(grupo(v.nombre||v.enlace,"Enlace asignado: "+v.enlace,todos.filter(function(p){return p.enlace===v.enlace})));
+  });
+}
+(function(){
+  var t=new URLSearchParams(location.search).get("t");
+  if(!t){falla("Falta el código secreto en el enlace. Pídele a tu administrador general que te lo reenvíe.");return}
+  fetch(SUPA_URL+"/rest/v1/rpc/rendimiento_admin",{
+    method:"POST",
+    headers:{"apikey":SUPA_KEY,"Content-Type":"application/json"},
+    body:JSON.stringify({p_token:t})
+  }).then(function(r){
+    if(!r.ok)throw new Error("http "+r.status);
+    return r.json();
+  }).then(function(d){
+    if(!d){falla("Este enlace no es válido o fue reemplazado. Pide uno nuevo.");return}
+    pintar(d);
+  }).catch(function(){
+    falla("No hay conexión con el servidor. Revisa tu internet y vuelve a abrir el enlace.");
+  });
+})();
+</script>
+</body>
+</html>
