@@ -279,7 +279,7 @@ h3{font-size:16px;margin:12px 3px 6px}
   var datos={compras:0};
   var primeraLectura=true;
   function leer(){try{var v=localStorage.getItem(K);if(v)datos=JSON.parse(v)||{compras:0}}catch(e){}
-    if(primeraLectura){primeraLectura=false;delete datos.nombre;delete datos.celular;delete datos.direccion;delete datos.producto;delete datos.entrega}}
+  }
   function guardar(){try{localStorage.setItem(K,JSON.stringify(datos))}catch(e){}}
   leer();
   /* ENLACE CON LA NUBE (Supabase) */
@@ -346,7 +346,7 @@ h3{font-size:16px;margin:12px 3px 6px}
 
   var cs=document.querySelectorAll(".compartir");
   for(var i=0;i<cs.length;i++)cs[i].addEventListener("click",function(){
-    var t="CASSINELLI · productos de limpieza. Limpieza y bienestar en tu hogar.",u=location.href;
+    var t="CASSINELLI · productos de limpieza. Limpieza y bienestar en tu hogar.",u=(function(){try{var e=new URLSearchParams(location.search).get("e");return location.origin+location.pathname+(e?"?e="+encodeURIComponent(e):"")}catch(x){return location.href}})();
     if(navigator.share){navigator.share({title:"CASSINELLI",text:t,url:u}).catch(function(){})}
     else{window.open("https://wa.me/?text="+encodeURIComponent(t+" "+u),"_blank")}
   });
