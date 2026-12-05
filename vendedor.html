@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Mi rendimiento · CASSINELLI</title>
+<style>
+:root{--fondo:#f3f5f4;--tarjeta:#ffffff;--texto:#1c2321;--suave:#5c6764;--linea:#d5dbd8;--rojo:#d64545;--amarillo:#e3a920;--verde:#2e9e5b;--negro:#111111;--acento:#1d5c4a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--fondo:#121615;--tarjeta:#1b2120;--texto:#e8ecea;--suave:#9aa6a2;--linea:#2f3836;--rojo:#ef6b6b;--amarillo:#f0c04a;--verde:#4cc183;--negro:#050505;--acento:#7fd1b0}}
+:root[data-theme="dark"]{--fondo:#121615;--tarjeta:#1b2120;--texto:#e8ecea;--suave:#9aa6a2;--linea:#2f3836;--rojo:#ef6b6b;--amarillo:#f0c04a;--verde:#4cc183;--negro:#050505;--acento:#7fd1b0}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--fondo);color:var(--texto);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
+main{max-width:640px;margin:0 auto}
+h1{font-size:1.35rem;margin:6px 0 2px}
+h2{font-size:1.05rem;margin:0}
+.sub{color:var(--suave);margin:0 0 16px;font-size:.92rem}
+.caja{background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;padding:14px;margin:0 0 14px}
+.fila{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--linea);border-radius:999px;padding:4px 10px;font-size:.88rem}
+.punto{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid var(--linea)}
+.rojo{background:var(--rojo)}.amarillo{background:var(--amarillo)}.verde{background:var(--verde)}.negro{background:var(--negro);border-color:var(--suave)}
+.cab{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.total{font-weight:700;white-space:nowrap}
+.venta{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--linea)}
+.venta:first-of-type{margin-top:10px}
+.venta .punto{margin-top:4px}
+.venta b{display:block}
+.venta span{color:var(--suave);font-size:.88rem}
+.monto{margin-left:auto;font-weight:600;white-space:nowrap}
+.vacio{color:var(--suave);font-size:.92rem;margin:10px 0 0}
+.error{border-color:var(--rojo)}
+.barra{height:12px;border-radius:999px;background:var(--linea);overflow:hidden;margin:10px 0 6px}
+.barra i{display:block;height:100%;background:var(--verde);border-radius:999px}
+.grande{font-size:1.6rem;font-weight:700;margin:4px 0}
+.ok{color:var(--verde);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="titulo">Mi rendimiento</h1>
+  <p class="sub" id="sub">Cargando tus datos…</p>
+  <div id="cuota"></div>
+  <div id="pago"></div>
+  <div id="ventas"></div>
+</main>
+<script>
+var SUPA_URL="https://bgqwfuimrwennnfkgdjh.supabase.co";
+var SUPA_KEY="sb_publishable_mVKupAoh1gWqyJOJclvlHg_KuGFc2u3";
+var ESTADOS={nuevo:{c:"rojo",n:"Generado"},entregado:{c:"amarillo",n:"Entregado"},pagado:{c:"verde",n:"Pagado"},negro:{c:"negro",n:"Comisión pagada"}};
+function h(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined&&txt!==null)e.textContent=txt;return e}
+function soles(n){return "S/ "+Number(n||0).toFixed(2)}
+function estadoDe(p){if(p.comision_pagada)return "negro";return ESTADOS[p.estado]?p.estado:"nuevo"}
+function fecha(s){try{return new Date(s).toLocaleDateString("es-PE",{day:"2-digit",month:"short",year:"numeric"})}catch(e){return ""}}
+function fechaPago(s){if(!s)return "";var a=String(s).split("-");return a.length===3?a[2]+"/"+a[1]+"/"+a[0]:s}
+function falla(msg){
+  document.getElementById("titulo").textContent="No se pudo abrir";
+  document.getElementById("sub").textContent="";
+  var c=h("div","caja error");c.appendChild(h("p",null,msg));
+  document.getElementById("ventas").appendChild(c);
+}
+function pintar(d){
+  document.getElementById("titulo").textContent="Rendimiento de "+(d.vendedor||d.enlace);
+  document.getElementById("sub").textContent="Enlace "+d.enlace+" · tus ventas y tu cuota del mes";
+  var cuota=Number(d.cuota)||0,n=Number(d.pagados_mes)||0;
+  var c=h("section","caja");
+  c.appendChild(h("h2",null,"Cuota del mes"));
+  if(!cuota){
+    c.appendChild(h("p","vacio","Todavía no tienes una cuota asignada."));
+  }else{
+    c.appendChild(h("div","grande",n+" de "+cuota+" pedidos pagados"));
+    var b=h("div","barra"),i=h("i");i.style.width=Math.min(100,Math.round(n*100/cuota))+"%";b.appendChild(i);c.appendChild(b);
+    if(n>=cuota){c.appendChild(h("p","ok","¡Cumpliste la cuota! Eres vendedor socio este mes."))}
+    else{c.appendChild(h("p","vacio","Te faltan "+(cuota-n)+" pedidos pagados este mes para ser vendedor socio."))}
+  }
+  document.getElementById("cuota").appendChild(c);
+  var p=h("section","caja");
+  p.appendChild(h("h2",null,"Mi pago de socio"));
+  if(d.monto!==null&&d.monto!==undefined&&d.fecha_pago){
+    p.appendChild(h("div","grande",soles(d.monto)));
+    p.appendChild(h("p","vacio","Fecha de pago: "+fechaPago(d.fecha_pago)));
+  }else{
+    p.appendChild(h("p","vacio","Aún no tienes un pago registrado."));
+  }
+  document.getElementById("pago").appendChild(p);
+  var ps=d.pedidos||[],total=0,cuenta={nuevo:0,entregado:0,pagado:0,negro:0};
+  ps.forEach(function(x){cuenta[estadoDe(x)]++;total+=Number(x.monto)||0});
+  var caja=h("section","caja"),cab=h("div","cab");
+  cab.appendChild(h("h2",null,"Mis ventas"));
+  cab.appendChild(h("div","total",ps.length+" ventas · "+soles(total)));
+  caja.appendChild(cab);
+  var f=h("div","fila");
+  ["nuevo","entregado","pagado","negro"].forEach(function(k){
+    var ch=h("span","chip");ch.appendChild(h("span","punto "+ESTADOS[k].c));
+    ch.appendChild(document.createTextNode(ESTADOS[k].n+": "+cuenta[k]));f.appendChild(ch);
+  });
+  caja.appendChild(f);
+  if(!ps.length)caja.appendChild(h("p","vacio","Todavía no tienes ventas registradas."));
+  ps.forEach(function(x){
+    var k=estadoDe(x),v=h("div","venta");
+    v.appendChild(h("span","punto "+ESTADOS[k].c));
+    var m=h("div");
+    m.appendChild(h("b",null,x.nombre||"Sin nombre"));
+    m.appendChild(h("span",null,(x.producto||"")+" · "+ESTADOS[k].n+" · "+fecha(x.fecha)));
+    v.appendChild(m);v.appendChild(h("div","monto",soles(x.monto)));
+    caja.appendChild(v);
+  });
+  document.getElementById("ventas").appendChild(caja);
+}
+(function(){
+  var t=new URLSearchParams(location.search).get("t");
+  if(!t){falla("Falta el código secreto en el enlace. Pídele a tu administrador que te lo reenvíe.");return}
+  fetch(SUPA_URL+"/rest/v1/rpc/vendedor_rendimiento",{
+    method:"POST",
+    headers:{"apikey":SUPA_KEY,"Content-Type":"application/json"},
+    body:JSON.stringify({p_token:t})
+  }).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()})
+  .then(function(d){if(!d){falla("Este enlace no es válido o fue reemplazado. Pide uno nuevo.");return}pintar(d)})
+  .catch(function(){falla("No hay conexión con el servidor. Revisa tu internet y vuelve a abrir el enlace.")});
+})();
+</script>
+</body>
+</html>
