@@ -515,7 +515,7 @@ h3{font-size:16px;margin:12px 3px 6px}
     }
   }
   function cargarSocio(){
-    var c=String(datos.celular||"").replace(/\D/g,"");
+    var c=String($("celular").value||datos.celular||"").replace(/\D/g,"");
     pintarCompras(0,null,null);
     if(!/^9\d{8}$/.test(c))return;
     fetch(SUPA_URL+"/rest/v1/rpc/socio_por_celular",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPA_KEY},body:JSON.stringify({p_celular:c})})
