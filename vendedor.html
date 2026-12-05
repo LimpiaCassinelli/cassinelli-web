@@ -75,15 +75,6 @@ function pintar(d){
     else{c.appendChild(h("p","vacio","Te faltan "+(cuota-n)+" pedidos pagados este mes para ser vendedor socio."))}
   }
   document.getElementById("cuota").appendChild(c);
-  var p=h("section","caja");
-  p.appendChild(h("h2",null,"Mi pago de socio"));
-  if(d.monto!==null&&d.monto!==undefined&&d.fecha_pago){
-    p.appendChild(h("div","grande",soles(d.monto)));
-    p.appendChild(h("p","vacio","Fecha de pago: "+fechaPago(d.fecha_pago)));
-  }else{
-    p.appendChild(h("p","vacio","Aún no tienes un pago registrado."));
-  }
-  document.getElementById("pago").appendChild(p);
   var ps=d.pedidos||[],total=0,cuenta={nuevo:0,entregado:0,pagado:0,negro:0};
   ps.forEach(function(x){cuenta[estadoDe(x)]++;total+=Number(x.monto)||0});
   var caja=h("section","caja"),cab=h("div","cab");
